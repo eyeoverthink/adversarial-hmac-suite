@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Adversarial HMAC-SHA256 Suite — 14-Attack Sequential Security Lab</title>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <style>
+    :root {
+      --bg: #070d19;
+      --surface: #0f172a;
+      --panel: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --blue: #2563eb;
+      --green: #22c55e;
+      --red: #ef4444;
+      --amber: #f59e0b;
+      --cyan: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand h1 { margin: 0; font-size: 21px; }
+    .sub { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    select, button {
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    select { background: #020617; color: var(--text); border: 1px solid var(--border); }
+    button { background: var(--blue); color: #fff; border: 0; cursor: pointer; }
+    button.alt { background: #0d9488; }
+    label.chk { display: flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; }
+    .summary { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 14px; font-size: 13px; }
+    .pill { padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+    .pill.BLOCKED { background: #14532d; color: #4ade80; border: 1px solid #22c55e; }
+    .pill.VULN { background: #7f1d1d; color: #fca5a5; border: 1px solid #ef4444; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      font-size: 12px;
+    }
+    th, td { padding: 9px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: var(--panel); color: var(--muted); font-size: 11px; text-transform: uppercase; }
+    pre {
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--cyan); }
+    footer {
+      margin-top: 18px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    a { color: var(--cyan); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <img src="./icon.svg" alt="Adversarial HMAC Suite" width="42" height="42">
+        <div>
+          <h1>Adversarial HMAC-SHA256 Suite — 14-Attack Interactive Lab</h1>
+          <p class="sub">Zero dependencies · WebCrypto constant-time HMAC-SHA256 · Sequential replay/TTL/truncation verification · Honest browser trust limits</p>
+        </div>
+      </div>
+      <div><code>Runtime SHA-256:</code> <code id="runtimeHash">computing...</code></div>
+    </header>
+
+    <div class="card">
+      <div class="controls">
+        <label>Tag Width:
+          <select id="tagBits">
+            <option value="128" selected>128-bit (Recommended)</option>
+            <option value="256">256-bit (Full SHA-256)</option>
+            <option value="48">48-bit (Weak Truncated Demo)</option>
+          </select>
+        </label>
+        <label class="chk"><input id="replayToggle" type="checkbox" checked> Replay &amp; Counter Protection ON</label>
+        <button type="button" id="btn-run-14" class="alt">Run All 14 Attacks Sequentially</button>
+        <button type="button" id="btn-roundtrip">Test Dual-Carrier Stego + Wrong-Key Reject</button>
+      </div>
+    </div>
+
+    <div class="summary" id="summaryBar">Summary: Ready</div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Attack Vector</th>
+          <th>Status</th>
+          <th>Empirical Outcome</th>
+        </tr>
+      </thead>
+      <tbody id="attackTableBody"></tbody>
+    </table>
+
+    <div class="card" style="margin-top: 16px;">
+      <pre id="roundtripBox">Click "Run All 14 Attacks Sequentially" or "Test Dual-Carrier Stego + Wrong-Key Reject" above.</pre>
+    </div>
+
+    <footer>
+      <div>Upgraded &amp; hardened from Fraymus-V2-Adversarial-Security · Zero external requests</div>
+      <div><a href="https://github.com/eyeoverthink/adversarial-hmac-suite" target="_blank" rel="noreferrer">GitHub: eyeoverthink/adversarial-hmac-suite</a></div>
+    </footer>
+  </div>
+
+  <script type="module">
+    import {
+      AdversarialHmacVerifier,
+      decodeVariationSelectors,
+      decodeZeroWidth,
+      generateSecretKey,
+      runAll14Attacks,
+      sha256Hex,
+    } from './hmac-suite.js';
+
+    let runtimeBytes = null;
+    async function loadRuntimeHash() {
+      const buf = new Uint8Array(await fetch('./hmac-suite.js').then((r) => r.arrayBuffer()));
+      runtimeBytes = buf;
+      document.getElementById('runtimeHash').textContent = (await sha256Hex(buf)).slice(0, 16) + '...';
+    }
+
+    function renderAttackTable(report) {
+      document.getElementById('summaryBar').textContent =
+        `Blocked: ${report.summary.blocked} / 14 | Browser-Boundary/Config VULN: ${report.summary.vuln} / 14 | Tag=${report.summary.tagBits}-bit | Replay=${report.summary.replayProtection ? 'ON' : 'OFF'}`;
+      const tbody = document.getElementById('attackTableBody');
+      while (tbody.firstChild) tbody.removeChild(tbody.firstChild);
+      for (const r of report.results) {
+        const tr = document.createElement('tr');
+        const tdId = document.createElement('td');
+        tdId.textContent = String(r.id).padStart(2, '0');
+        const tdName = document.createElement('td');
+        tdName.textContent = r.name;
+        const tdStatus = document.createElement('td');
+        const pill = document.createElement('span');
+        pill.className = `pill ${r.status}`;
+        pill.textContent = r.status;
+        tdStatus.appendChild(pill);
+        const tdDetail = document.createElement('td');
+        tdDetail.textContent = r.detail;
+        tr.appendChild(tdId);
+        tr.appendChild(tdName);
+        tr.appendChild(tdStatus);
+        tr.appendChild(tdDetail);
+        tbody.appendChild(tr);
+      }
+    }
+
+    document.getElementById('btn-run-14').addEventListener('click', async () => {
+      const tagBits = Number(document.getElementById('tagBits').value);
+      const replayProtection = document.getElementById('replayToggle').checked;
+      const report = await runAll14Attacks({ tagBits, replayProtection, runtimeBytes });
+      renderAttackTable(report);
+      document.getElementById('roundtripBox').textContent = JSON.stringify(report.summary, null, 2);
+    });
+
+    document.getElementById('btn-roundtrip').addEventListener('click', async () => {
+      const tagBits = Number(document.getElementById('tagBits').value);
+      const verifier = new AdversarialHmacVerifier({ tagBits, replayProtection: false });
+      const msg = 'signed-audit-message-01';
+      const issued = await verifier.issue(msg);
+      const fromZw = decodeZeroWidth(issued.zwCarrier);
+      const fromVs = decodeVariationSelectors(issued.vsCarrier);
+      const zwOk = await verifier.verify(fromZw, msg);
+      const vsOk = await verifier.verify(fromVs, msg);
+      const wrongKey = await verifier.verify(fromZw, msg, { keyOverride: generateSecretKey(32) });
+      document.getElementById('roundtripBox').textContent = JSON.stringify({
+        zwVerified: zwOk.ok,
+        vsVerified: vsOk.ok,
+        wrongKeyRejected: !wrongKey.ok,
+        wrongKeyReason: wrongKey.reason,
+      }, null, 2);
+    });
+
+    await loadRuntimeHash();
+    const initial = await runAll14Attacks({ tagBits: 128, replayProtection: true, runtimeBytes });
+    renderAttackTable(initial);
+  </script>
+</body>
+</html>

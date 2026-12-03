@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Adversarial HMAC Suite">
+  <defs>
+    <linearGradient id="hg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#7C3AED"/>
+      <stop offset="100%" stop-color="#DC2626"/>
+    </linearGradient>
+  </defs>
+  <path d="M32 4 L56 14 V31 C56 46 45.5 56.5 32 60 C18.5 56.5 8 46 8 31 V14 Z" fill="url(#hg)" stroke="#0F172A" stroke-width="2.5"/>
+  <rect x="24" y="27" width="16" height="14" rx="2" fill="#FFFFFF"/>
+  <path d="M27 27 V22 C27 18.5 37 18.5 37 22 V27" fill="none" stroke="#FFFFFF" stroke-width="3"/>
+</svg>
