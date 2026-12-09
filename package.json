@@ -1,19 +1,22 @@
 {
-  "name": "adversarial-hmac-suite",
-  "version": "1.0.0",
-  "type": "module",
-  "description": "Zero-dependency WebCrypto HMAC-SHA256 dual-carrier stego verifier, sequential 14-attack security suite, replay/TTL/truncation defense, and brute-force work calculator.",
-  "license": "Apache-2.0",
-  "main": "./src/hmac-suite.js",
-  "scripts": {
-    "test": "node --test \"test/*.test.js\""
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/eyeoverthink/adversarial-hmac-suite.git"
-  },
-  "homepage": "https://eyeoverthink.github.io/adversarial-hmac-suite/",
-  "engines": {
-    "node": ">=22.0.0"
-  }
+    "name":  "@eyeoverthink/adversarial-hmac-suite",
+    "version":  "1.0.0",
+    "type":  "module",
+    "description":  "Zero-dependency WebCrypto HMAC-SHA256 dual-carrier stego verifier, sequential 14-attack security suite, replay/TTL/truncation defense, and brute-force work calculator.",
+    "license":  "Apache-2.0",
+    "main":  "./src/hmac-suite.js",
+    "scripts":  {
+                    "test":  "node --test \"test/*.test.js\""
+                },
+    "repository":  {
+                       "type":  "git",
+                       "url":  "git+https://github.com/eyeoverthink/adversarial-hmac-suite.git"
+                   },
+    "homepage":  "https://eyeoverthink.github.io/adversarial-hmac-suite/",
+    "engines":  {
+                    "node":  "\u003e=22.0.0"
+                },
+    "publishConfig":  {
+                          "access":  "public"
+                      }
 }
